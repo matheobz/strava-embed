@@ -1,0 +1,76 @@
+/* ---------------------------------------------------------------------------
+   Tokens & base — DA Strava sur fond blanc (intégration invisible Notion).
+   --------------------------------------------------------------------------- */
+:root {
+  /* Marque Strava */
+  --orange: #fc4c02;
+  --orange-600: #e34402;
+  --orange-tint: #fff1ea;
+
+  /* Encre & gris */
+  --ink: #1b1b1f;
+  --ink-2: #4a4a52;
+  --ink-3: #8a8a94;
+
+  /* Surfaces */
+  --bg: #ffffff;
+  --surface-2: #f7f7f8;
+  --line: #ececef;
+  --line-strong: #e0e0e4;
+
+  --radius: 14px;
+  --radius-sm: 10px;
+
+  --font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+    Helvetica, Arial, 'Apple Color Emoji', 'Segoe UI Emoji', sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#__nuxt {
+  margin: 0;
+  padding: 0;
+  background: transparent; /* laisse transparaître le fond Notion */
+}
+
+body {
+  font-family: var(--font);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+/* Chiffres alignés pour les stats */
+.tnum {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1;
+}
+
+/* Libellés en capitales */
+.eyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  margin: 0;
+}
