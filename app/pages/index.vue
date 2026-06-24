@@ -25,8 +25,11 @@ const { data, pending, error } = await useFetch<StravaPayload>('/api/strava')
         <a :href="data.athlete.url" target="_blank" rel="noopener" class="powered">
           Propulsé par <span class="brand">Strava</span>
         </a>
-        <span v-if="!data.live" class="demo" title="Renseigne tes identifiants Strava dans .env pour afficher tes vraies données">
-          Données de démonstration
+        <span v-if="!data.live" class="demo-wrap">
+          <span class="demo">Données de démonstration</span>
+          <a href="/connect" target="_blank" rel="noopener" class="connect">
+            Connecter mon compte →
+          </a>
         </span>
       </footer>
     </div>
@@ -73,6 +76,12 @@ const { data, pending, error } = await useFetch<StravaPayload>('/api/strava')
   font-weight: 800;
   color: var(--orange);
 }
+.demo-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
 .demo {
   font-size: 11px;
   font-weight: 600;
@@ -80,6 +89,14 @@ const { data, pending, error } = await useFetch<StravaPayload>('/api/strava')
   background: var(--surface-2);
   padding: 4px 9px;
   border-radius: 999px;
+}
+.connect {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--orange);
+}
+.connect:hover {
+  color: var(--orange-600);
 }
 .state {
   padding: 40px 0;

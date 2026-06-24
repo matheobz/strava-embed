@@ -33,21 +33,48 @@ node .output/server/index.mjs
 
 ## Brancher tes vraies données Strava
 
-1. Crée une application API sur <https://www.strava.com/settings/api>
-   (mets `localhost` comme *Authorization Callback Domain*).
-   Note le **Client ID** et le **Client Secret**.
+### Le plus simple : la page `/connect` (connexion en un clic)
 
-2. Autorise l'accès à tes activités en ouvrant cette URL dans ton navigateur
-   (remplace `TON_CLIENT_ID`) :
+1. Crée une application API sur <https://www.strava.com/settings/api> et note le
+   **Client ID** + **Client Secret**. Dans *Authorization Callback Domain*, mets
+   le domaine **où tourne l'app** :
+   - en local : `localhost`
+   - sur Vercel : ton domaine, ex. `mon-strava.vercel.app`
+
+2. Renseigne le Client ID et le Client Secret (sur Vercel : *Settings →
+   Environment Variables*, ou en local dans un fichier `.env`) :
+
+   ```dotenv
+   NUXT_STRAVA_CLIENT_ID=ton_client_id
+   NUXT_STRAVA_CLIENT_SECRET=ton_client_secret
+   ```
+
+3. Ouvre **`/connect`** sur ton app (`http://localhost:3000/connect` ou
+   `https://mon-strava.vercel.app/connect`) et clique **« Se connecter avec
+   Strava »**. Autorise l'accès : la page t'affiche ton **refresh token** avec un
+   bouton *Copier*.
+
+4. Ajoute ce token (toujours dans Vercel ou `.env`), puis **redéploie** (ou
+   relance `npm run dev`) :
+
+   ```dotenv
+   NUXT_STRAVA_REFRESH_TOKEN=ton_refresh_token
+   ```
+
+C'est tout — le dashboard affiche désormais ton profil, tes stats et ta dernière
+activité.
+
+### Méthode manuelle (sans la page `/connect`)
+
+1. Autorise l'accès en ouvrant cette URL (remplace `TON_CLIENT_ID`) :
 
    ```
    https://www.strava.com/oauth/authorize?client_id=TON_CLIENT_ID&response_type=code&redirect_uri=http://localhost&approval_prompt=force&scope=activity:read_all,profile:read_all
    ```
 
-   Après validation, tu es redirigé vers `http://localhost/?...&code=LE_CODE&...`.
-   Copie la valeur de `code`.
+   Après validation, copie la valeur de `code` dans l'URL de redirection.
 
-3. Échange ce code contre un **refresh token** :
+2. Échange ce code contre un **refresh token** :
 
    ```bash
    curl -X POST https://www.strava.com/oauth/token \
@@ -57,15 +84,8 @@ node .output/server/index.mjs
      -d grant_type=authorization_code
    ```
 
-   Récupère `refresh_token` dans la réponse JSON.
-
-4. Crée un fichier `.env` (copie `.env.example`) :
-
-   ```dotenv
-   NUXT_STRAVA_CLIENT_ID=ton_client_id
-   NUXT_STRAVA_CLIENT_SECRET=ton_client_secret
-   NUXT_STRAVA_REFRESH_TOKEN=ton_refresh_token
-   ```
+   Récupère `refresh_token` dans la réponse JSON et place-le dans
+   `NUXT_STRAVA_REFRESH_TOKEN`.
 
 Le serveur rafraîchit automatiquement l'access token et met les données en
 cache **10 minutes** (pour rester sous le quota Strava). Le refresh token, lui,
@@ -89,10 +109,14 @@ nuxt.config.ts            # SSR, runtimeConfig Strava, CSP frame-ancestors (ifra
 shared/types.ts           # types partagés app <-> serveur
 server/
   api/strava.get.ts       # endpoint du dashboard
+  api/strava/auth.get.ts      # OAuth : redirige vers l'autorisation Strava
+  api/strava/callback.get.ts  # OAuth : échange le code -> affiche le refresh token
+  api/strava/status.get.ts    # ce qui est déjà configuré (pour la page /connect)
   utils/strava.ts         # client API Strava (OAuth refresh) + cache + données de démo
   utils/polyline.ts       # décodage du summary_polyline (trace GPS)
 app/
   pages/index.vue         # assemblage du dashboard
+  pages/connect.vue       # page « Se connecter avec Strava » (connexion en un clic)
   components/
     DashboardHeader.vue   # profil
     WeeklySummary.vue     # résumé 4 semaines
